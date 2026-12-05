@@ -190,6 +190,38 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
     setItemQuantity(1);
   };
 
+  // Produto sem cadastro (itens antigos): começa com valor 0 e é editado no carrinho
+  const LEGACY_PRODUCT_ID = 'sem-cadastro';
+  const handleAddUnregisteredItem = () => {
+    const uid = `${LEGACY_PRODUCT_ID}_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+    setCartItems(prev => [
+      ...prev,
+      {
+        productId: LEGACY_PRODUCT_ID,
+        variantId: uid,
+        productName: 'Produto sem cadastro',
+        brand: 'Geral',
+        sku: 'SEM-CADASTRO',
+        selectedSize: '-',
+        selectedColor: '-',
+        unitPrice: 0,
+        quantity: 1,
+        total: 0,
+      },
+    ]);
+  };
+
+  const handleUpdateCartPrice = (variantId: string, price: number) => {
+    const safe = Number.isFinite(price) ? Math.max(0, price) : 0;
+    setCartItems(prev =>
+      prev.map(i => (i.variantId === variantId ? { ...i, unitPrice: safe, total: safe * i.quantity } : i))
+    );
+  };
+
+  const handleUpdateCartName = (variantId: string, name: string) => {
+    setCartItems(prev => prev.map(i => (i.variantId === variantId ? { ...i, productName: name } : i)));
+  };
+
   const handleRemoveCartItem = (variantId: string) => {
     setCartItems(prev => prev.filter(i => i.variantId !== variantId));
   };
@@ -285,6 +317,10 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
   const handleOpenPayment = () => {
     if (cartItems.length === 0) {
       alert('Adicione pelo menos um item ao carrinho.');
+      return;
+    }
+    if (cartItems.some(i => i.productId === LEGACY_PRODUCT_ID && i.unitPrice <= 0)) {
+      alert('Informe o valor do(s) "Produto sem cadastro" antes de finalizar a venda.');
       return;
     }
     setCashReceived(totalAmount);
@@ -422,6 +458,16 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
             </div>
           )}
         </Card>
+
+        {/* Produto sem cadastro (produtos antigos) */}
+        <button
+          type="button"
+          onClick={handleAddUnregisteredItem}
+          className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-brand-primary/40 bg-white px-4 py-3 text-xs font-bold text-brand-primary hover:bg-slate-50 transition-colors cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          Adicionar Produto sem Cadastro (produto antigo — valor editável)
+        </button>
 
         {/* Selected Product Configuration Box */}
         {selectedProduct && (
@@ -644,11 +690,37 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
                 {cartItems.map((item) => (
                   <div key={item.variantId} className="p-3 rounded-xl border border-slate-100 bg-slate-50/70 flex items-center justify-between gap-3 text-xs">
                     <div className="flex-1 min-w-0">
-                      <div className="font-bold text-slate-900 truncate">{item.productName}</div>
-                      <div className="text-[11px] text-slate-500">
-                        SKU: {item.sku} | Tam: <strong>{item.selectedSize}</strong> | Cor: <strong>{item.selectedColor}</strong>
-                      </div>
-                      <div className="font-semibold text-brand-primary mt-0.5">{formatBRL(item.unitPrice)} cada</div>
+                      {item.productId === LEGACY_PRODUCT_ID ? (
+                        <div className="space-y-1">
+                          <input
+                            type="text"
+                            value={item.productName}
+                            onChange={e => handleUpdateCartName(item.variantId, e.target.value)}
+                            placeholder="Descrição (opcional)"
+                            className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-900"
+                          />
+                          <label className="flex items-center gap-1 text-[11px] text-slate-500">
+                            Valor unitário: R$
+                            <input
+                              type="number"
+                              min={0}
+                              step="0.01"
+                              value={item.unitPrice}
+                              onChange={e => handleUpdateCartPrice(item.variantId, parseFloat(e.target.value))}
+                              onFocus={e => e.target.select()}
+                              className="w-24 rounded border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-brand-primary"
+                            />
+                          </label>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="font-bold text-slate-900 truncate">{item.productName}</div>
+                          <div className="text-[11px] text-slate-500">
+                            SKU: {item.sku} | Tam: <strong>{item.selectedSize}</strong> | Cor: <strong>{item.selectedColor}</strong>
+                          </div>
+                          <div className="font-semibold text-brand-primary mt-0.5">{formatBRL(item.unitPrice)} cada</div>
+                        </>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-3 shrink-0">
