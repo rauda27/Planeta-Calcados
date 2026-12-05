@@ -245,7 +245,8 @@ export type PaymentMethod =
   | 'credit_card' 
   | 'debit_card' 
   | 'pix' 
-  | 'promissory_note';
+  | 'promissory_note'
+  | 'servipa';
 
 export type SaleStatus = 'completed' | 'promissory_pending' | 'cancelled';
 
@@ -293,6 +294,8 @@ export interface Sale {
     cashReceived?: number;
     change?: number;
     creditInstallments?: number;
+    /** Parcelas controladas no sistema da Servipa (só informativo, não gera crediário aqui) */
+    servipaInstallments?: number;
     promissory?: PromissoryDetails;
   };
   customer?: CustomerInfo;

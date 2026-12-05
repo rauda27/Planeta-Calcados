@@ -128,6 +128,7 @@ export const SalesHistory: React.FC<SalesHistoryProps> = ({ onReopenReceipt }) =
               <option value="credit_card">Cartão de Crédito</option>
               <option value="debit_card">Cartão de Débito</option>
               <option value="promissory_note">Nota Promissória</option>
+              <option value="servipa">Servipa</option>
             </select>
           </div>
         </div>
@@ -218,6 +219,8 @@ export const SalesHistory: React.FC<SalesHistoryProps> = ({ onReopenReceipt }) =
                             ? `Crédito (${sale.paymentDetails?.creditInstallments || 1}x)`
                             : sale.paymentMethod === 'debit_card'
                             ? 'Débito'
+                            : sale.paymentMethod === 'servipa'
+                            ? `Servipa (${sale.paymentDetails?.servipaInstallments || 1}x)`
                             : 'Promissória'}
                         </Badge>
                         {isPromissory && sale.paymentDetails?.promissory?.dueDate && (

@@ -88,6 +88,7 @@ export const RevenueDashboard: React.FC = () => {
     credit_card: filteredSales.filter(s => s.paymentMethod === 'credit_card').reduce((sum, s) => sum + s.total, 0),
     debit_card: filteredSales.filter(s => s.paymentMethod === 'debit_card').reduce((sum, s) => sum + s.total, 0),
     promissory_note: filteredSales.filter(s => s.paymentMethod === 'promissory_note').reduce((sum, s) => sum + s.total, 0),
+    servipa: filteredSales.filter(s => s.paymentMethod === 'servipa').reduce((sum, s) => sum + s.total, 0),
   };
 
   // Breakdown by Department
@@ -286,6 +287,7 @@ export const RevenueDashboard: React.FC = () => {
               { key: 'money', label: 'Dinheiro Espécie', val: paymentBreakdown.money, color: 'bg-emerald-600' },
               { key: 'debit_card', label: 'Cartão de Débito', val: paymentBreakdown.debit_card, color: 'bg-blue-500' },
               { key: 'promissory_note', label: 'Nota Promissória', val: paymentBreakdown.promissory_note, color: 'bg-amber-500' },
+              { key: 'servipa', label: 'Servipa', val: paymentBreakdown.servipa, color: 'bg-rose-500' },
             ].map(item => {
               const pct = netRevenue > 0 ? (item.val / netRevenue) * 100 : 0;
               return (

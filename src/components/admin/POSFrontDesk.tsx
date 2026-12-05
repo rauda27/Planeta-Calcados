@@ -67,6 +67,7 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('money');
   const [cashReceived, setCashReceived] = useState<number>(0);
   const [creditInstallments, setCreditInstallments] = useState<number>(1);
+  const [servipaInstallments, setServipaInstallments] = useState<number>(1);
 
   // Promissory Installments State
   const [promissoryNumInstallments, setPromissoryNumInstallments] = useState<number>(1);
@@ -371,6 +372,7 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
         cashReceived: paymentMethod === 'money' ? cashReceived : undefined,
         change: paymentMethod === 'money' ? changeAmount : undefined,
         creditInstallments: paymentMethod === 'credit_card' ? creditInstallments : undefined,
+        servipaInstallments: paymentMethod === 'servipa' ? servipaInstallments : undefined,
         promissory:
           paymentMethod === 'promissory_note'
             ? {
@@ -396,6 +398,7 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
     setCustomerCpf('');
     setCustomerPhone('');
     setIsPaymentModalOpen(false);
+    setServipaInstallments(1);
 
     // Call parent handler to show receipt modal
     onSaleSuccess(completedSale);
@@ -850,7 +853,7 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
             <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">
               Selecione o Meio de Pagamento:
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               <button
                 type="button"
                 onClick={() => setPaymentMethod('money')}
@@ -898,12 +901,23 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
               <button
                 type="button"
                 onClick={() => setPaymentMethod('promissory_note')}
-                className={`p-3 rounded-xl border text-xs font-bold flex flex-col items-center gap-1.5 cursor-pointer transition-all col-span-2 sm:col-span-1 ${
+                className={`p-3 rounded-xl border text-xs font-bold flex flex-col items-center gap-1.5 cursor-pointer transition-all ${
                   paymentMethod === 'promissory_note' ? 'bg-amber-600 text-white border-amber-600 shadow-md ring-2 ring-amber-300' : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-50'
                 }`}
               >
                 <FileText className="w-5 h-5" />
                 <span>Promissória</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('servipa')}
+                className={`p-3 rounded-xl border text-xs font-bold flex flex-col items-center gap-1.5 cursor-pointer transition-all ${
+                  paymentMethod === 'servipa' ? 'bg-rose-600 text-white border-rose-600 shadow-md ring-2 ring-rose-300' : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-50'
+                }`}
+              >
+                <Calendar className="w-5 h-5" />
+                <span>Servipa</span>
               </button>
             </div>
           </div>
@@ -942,6 +956,41 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
               </select>
             </div>
           )}
+
+          {paymentMethod === 'servipa' && (() => {
+            const n = Math.max(1, Math.min(6, servipaInstallments));
+            const base = Math.floor((totalAmount / n) * 100) / 100;
+            const last = Number((totalAmount - base * (n - 1)).toFixed(2));
+            return (
+              <div className="bg-rose-50 p-4 rounded-xl border border-rose-200 space-y-3">
+                <div>
+                  <label className="block text-xs font-bold text-rose-950 mb-1">Parcelamento Servipa (até 6x):</label>
+                  <select
+                    value={n}
+                    onChange={e => setServipaInstallments(Number(e.target.value))}
+                    className="w-full border border-rose-200 rounded-lg p-2.5 text-sm font-bold bg-white text-slate-900"
+                  >
+                    {[1, 2, 3, 4, 5, 6].map(k => (
+                      <option key={k} value={k}>
+                        {k}x de {formatBRL(totalAmount / k)} {k === 1 ? '(1 mês)' : 'por mês'}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="bg-white rounded-lg border border-rose-200 divide-y divide-rose-100 text-sm">
+                  {Array.from({ length: n }, (_, i) => (
+                    <div key={i} className="flex justify-between px-3 py-1.5">
+                      <span className="text-slate-700 font-semibold">{i + 1}º mês</span>
+                      <span className="font-bold text-slate-900">{formatBRL(i === n - 1 ? last : base)}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[11px] text-rose-900 font-medium">
+                  Parcelas controladas no sistema da Servipa. Aqui a venda entra no faturamento e não gera crediário nem cobrança no sistema da loja.
+                </p>
+              </div>
+            );
+          })()}
 
           {paymentMethod === 'promissory_note' && (
             <div className="bg-amber-50/80 p-4 rounded-xl border border-amber-300 space-y-4">

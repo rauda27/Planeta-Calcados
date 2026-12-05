@@ -54,6 +54,11 @@ export const SaleReceiptModal: React.FC<SaleReceiptModalProps> = ({
         return 'CARTÃO DE DÉBITO';
       case 'promissory_note':
         return `CREDIÁRIO / PROMISSÓRIA (${sale.paymentDetails?.promissory?.installments || 1}x)`;
+      case 'servipa': {
+        const n = sale.paymentDetails?.servipaInstallments || 1;
+        const monthly = `R$ ${(sale.total / n).toFixed(2).replace('.', ',')}`;
+        return `SERVIPA (${n}x DE ${monthly}${n > 1 ? ' AO MÊS' : ''})`;
+      }
       default:
         return method.toUpperCase();
     }

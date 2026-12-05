@@ -26,6 +26,7 @@ export const EditSaleModal: React.FC<EditSaleModalProps> = ({
   const [customerPhone, setCustomerPhone] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('money');
   const [status, setStatus] = useState<SaleStatus>('completed');
+  const [servipaInstallments, setServipaInstallments] = useState<number>(1);
   const [discount, setDiscount] = useState<number>(0);
   const [promissoryDueDate, setPromissoryDueDate] = useState<string>('2026-09-10');
 
@@ -46,6 +47,7 @@ export const EditSaleModal: React.FC<EditSaleModalProps> = ({
       setCustomerCpf(sale.customer?.cpf || '');
       setCustomerPhone(sale.customer?.phone || '');
       setPaymentMethod(sale.paymentMethod);
+      setServipaInstallments(sale.paymentDetails?.servipaInstallments || 1);
       setStatus(sale.status);
       setDiscount(sale.discount || 0);
       setPromissoryDueDate(sale.paymentDetails?.promissory?.dueDate || '2026-09-10');
@@ -187,6 +189,7 @@ export const EditSaleModal: React.FC<EditSaleModalProps> = ({
       total: recalculatedTotal,
       paymentDetails: {
         ...sale.paymentDetails,
+        servipaInstallments: paymentMethod === 'servipa' ? servipaInstallments : undefined,
         promissory: paymentMethod === 'promissory_note' ? {
           customerName: customerName || 'Cliente',
           customerCpf: customerCpf || '000.000.000-00',
@@ -447,7 +450,21 @@ export const EditSaleModal: React.FC<EditSaleModalProps> = ({
               <option value="credit_card">Cartão de Crédito</option>
               <option value="debit_card">Cartão de Débito</option>
               <option value="promissory_note">Nota Promissória (Crediário)</option>
+              <option value="servipa">Servipa</option>
             </select>
+            {paymentMethod === 'servipa' && (
+              <select
+                value={servipaInstallments}
+                onChange={e => setServipaInstallments(Number(e.target.value))}
+                className="w-full mt-2 border border-rose-200 rounded-lg p-2.5 text-xs font-bold bg-white text-slate-900 cursor-pointer"
+              >
+                {[1, 2, 3, 4, 5, 6].map(k => (
+                  <option key={k} value={k}>
+                    {k}x de R$ {(recalculatedTotal / k).toFixed(2).replace('.', ',')} {k === 1 ? '(1 mês)' : 'por mês'}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div>

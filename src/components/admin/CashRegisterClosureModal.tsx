@@ -39,6 +39,7 @@ export const CashRegisterClosureModal: React.FC<CashRegisterClosureModalProps> =
   const creditSales = dailySales.filter(s => s.paymentMethod === 'credit_card').reduce((sum, s) => sum + s.total, 0);
   const debitSales = dailySales.filter(s => s.paymentMethod === 'debit_card').reduce((sum, s) => sum + s.total, 0);
   const promissorySales = dailySales.filter(s => s.paymentMethod === 'promissory_note').reduce((sum, s) => sum + s.total, 0);
+  const servipaSales = dailySales.filter(s => s.paymentMethod === 'servipa').reduce((sum, s) => sum + s.total, 0);
 
   const totalDailyRevenue = dailySales.reduce((sum, s) => sum + s.total, 0);
   const totalDiscounts = dailySales.reduce((sum, s) => sum + s.discount, 0);
@@ -186,6 +187,11 @@ export const CashRegisterClosureModal: React.FC<CashRegisterClosureModalProps> =
             <div className="flex justify-between">
               <span>(+) PROMISSÓRIAS (CREDIÁRIO GERADO):</span>
               <strong className="font-bold text-amber-800">{formatBRL(promissorySales)}</strong>
+            </div>
+
+            <div className="flex justify-between">
+              <span>(+) SERVIPA (PARCELADO NA SERVIPA):</span>
+              <strong className="font-bold text-rose-700">{formatBRL(servipaSales)}</strong>
             </div>
           </div>
 
