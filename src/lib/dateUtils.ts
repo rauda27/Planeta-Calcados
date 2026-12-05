@@ -5,7 +5,13 @@
  * e no Brasil (UTC-3) vendas feitas depois das 21h cairiam no dia seguinte.
  */
 
-const pad = (n: number) => String(n).padStart(2, '0');
+/**
+ * Data em que a loja começou a usar o sistema. Vendas anteriores (testes)
+ * continuam salvas no banco, mas não aparecem em histórico nem relatórios.
+ */
+export const SALES_START_DATE = '2026-12-01';
+
+const pad =(n: number) => String(n).padStart(2, '0');
 
 /** Data local (YYYY-MM-DD) de um Date. Sem argumento, devolve hoje. */
 export function localDateKey(date: Date = new Date()): string {

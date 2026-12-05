@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
+import { isoToLocalDateKey, SALES_START_DATE } from '../lib/dateUtils';
 import {
   Product,
   Bill,
@@ -1512,12 +1513,18 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     showToast('Banners restaurados para o padrão original.', 'info');
   };
 
+  // Vendas anteriores ao início de uso do sistema ficam guardadas, mas não aparecem
+  // no histórico, faturamento nem fechamento de caixa.
+  const activeSales = sales.filter(
+    s => isoToLocalDateKey(s.createdAt) >= SALES_START_DATE
+  );
+
   return (
     <StoreContext.Provider
       value={{
         products,
         bills,
-        sales,
+        sales: activeSales,
         customers,
         suppliers,
         promissoryContracts,
