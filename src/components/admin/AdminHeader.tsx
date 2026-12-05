@@ -17,6 +17,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { localDateKey } from '../../lib/dateUtils';
 import { Button } from '../ui/Button';
 import { StoreLogo } from '../ui/StoreLogo';
 import { getStoredAuthSession, logoutAdminSession, AuthRole } from './AdminAuthGuard';
@@ -38,7 +39,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ activeTab, onTabChange
     setRole(session.role);
   }, []);
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = localDateKey();
   const todayBills = bills.filter(b => b.dueDate === todayStr && b.status === 'Pendente');
   
   const pendingPromissoriesCount = promissoryContracts.filter(

@@ -11,6 +11,7 @@ import {
   PromissoryInstallment,
 } from '../../types';
 import { useStore } from '../../context/StoreContext';
+import { localDateKey } from '../../lib/dateUtils';
 import { CustomerFormModal } from './CustomerFormModal';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
@@ -277,7 +278,7 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
     const n = Math.max(1, promissoryNumInstallments);
     const baseInstallmentValue = Number((totalAmount / n).toFixed(2));
     const now = new Date();
-    const todayStr = now.toISOString().split('T')[0];
+    const todayStr = localDateKey(now);
 
     const generated: PromissoryInstallment[] = [];
     for (let i = 1; i <= n; i++) {
@@ -296,7 +297,7 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
         installmentNumber: i,
         totalInstallments: n,
         issueDate: todayStr,
-        dueDate: dueDate.toISOString().split('T')[0],
+        dueDate: localDateKey(dueDate),
         amount: val,
         status: 'pending',
       });

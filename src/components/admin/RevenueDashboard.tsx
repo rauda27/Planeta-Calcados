@@ -5,6 +5,7 @@ import { useStore } from '../../context/StoreContext';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { CashRegisterClosureModal } from './CashRegisterClosureModal';
+import { localDateKey, isoToLocalDateKey, isoToLocalMonthKey } from '../../lib/dateUtils';
 import { DollarSign, TrendingUp, Calendar, CreditCard, PieChart, Award, ShoppingBag, Lock, ArrowUpRight, Sun, Calculator } from 'lucide-react';
 
 export const RevenueDashboard: React.FC = () => {
@@ -12,24 +13,29 @@ export const RevenueDashboard: React.FC = () => {
   const [period, setPeriod] = useState<'today' | '7days' | 'month' | 'year' | 'all'>('all');
   const [isClosureModalOpen, setIsClosureModalOpen] = useState(false);
 
-  const todayStr = '2026-08-10';
+  const todayStr = localDateKey();
+  const sevenDaysAgoStr = (() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 7);
+    return localDateKey(d);
+  })();
 
-  // Filter sales by period
+  // Filter sales by period (datas no fuso local da loja)
   const filteredSales = sales.filter(s => {
     if (s.status === 'cancelled') return false;
+    const saleDay = isoToLocalDateKey(s.createdAt);
 
     if (period === 'today') {
-      return s.createdAt.startsWith(todayStr);
+      return saleDay === todayStr;
     }
     if (period === '7days') {
-      const diffDays = (new Date(todayStr).getTime() - new Date(s.createdAt).getTime()) / (1000 * 3600 * 24);
-      return diffDays >= 0 && diffDays <= 7;
+      return saleDay >= sevenDaysAgoStr && saleDay <= todayStr;
     }
     if (period === 'month') {
-      return s.createdAt.startsWith('2026-08');
+      return saleDay.substring(0, 7) === todayStr.substring(0, 7);
     }
     if (period === 'year') {
-      return s.createdAt.startsWith('2026');
+      return saleDay.substring(0, 4) === todayStr.substring(0, 4);
     }
     return true;
   });
@@ -44,7 +50,7 @@ export const RevenueDashboard: React.FC = () => {
   const ticketMedio = salesCount > 0 ? netRevenue / salesCount : 0;
 
   // 2. TOTAL VENDAS DIÁRIA (HOJE)
-  const todaySales = sales.filter(s => s.status !== 'cancelled' && s.createdAt.startsWith(todayStr));
+  const todaySales = sales.filter(s => s.status !== 'cancelled' && isoToLocalDateKey(s.createdAt) === todayStr);
   const todaySalesTotal = todaySales.reduce((sum, s) => sum + s.total, 0);
   const todaySalesCount = todaySales.length;
   const todayTicketMedio = todaySalesCount > 0 ? todaySalesTotal / todaySalesCount : 0;
@@ -53,7 +59,7 @@ export const RevenueDashboard: React.FC = () => {
   // Group sales by YYYY-MM
   const monthsMap: Record<string, number> = {};
   sales.filter(s => s.status !== 'cancelled').forEach(s => {
-    const monthKey = s.createdAt.substring(0, 7); // e.g. "2026-08"
+    const monthKey = isoToLocalMonthKey(s.createdAt); // e.g. "2026-08"
     monthsMap[monthKey] = (monthsMap[monthKey] || 0) + s.total;
   });
   const activeMonthsCount = Math.max(1, Object.keys(monthsMap).length);
@@ -63,7 +69,7 @@ export const RevenueDashboard: React.FC = () => {
   // 4. MÉDIA DIÁRIA DE VENDAS
   const daysMap: Record<string, number> = {};
   sales.filter(s => s.status !== 'cancelled').forEach(s => {
-    const dayKey = s.createdAt.substring(0, 10); // e.g. "2026-08-10"
+    const dayKey = isoToLocalDateKey(s.createdAt); // e.g. "2026-08-10"
     daysMap[dayKey] = (daysMap[dayKey] || 0) + s.total;
   });
   const activeDaysCount = Math.max(1, Object.keys(daysMap).length);

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useStore } from '../../context/StoreContext';
+import { localDateKey } from '../../lib/dateUtils';
 import { Card } from '../ui/Card';
 import { AlertCircle, Calendar, DollarSign, CheckCircle2, AlertTriangle, Plus, FileText } from 'lucide-react';
 import { Button } from '../ui/Button';
@@ -18,7 +19,7 @@ export const FinancialDashboard: React.FC<FinancialDashboardProps> = ({
   onOpenBillModal,
 }) => {
   const { bills } = useStore();
-  const todayStr = '2026-08-10'; // Current system date
+  const todayStr = localDateKey();
 
   // Calculations
   const billsDueToday = bills.filter(b => b.dueDate === todayStr && b.status !== 'Pago');

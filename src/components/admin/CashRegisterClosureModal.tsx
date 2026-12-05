@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Sale } from '../../types';
+import { localDateKey, isoToLocalDateKey } from '../../lib/dateUtils';
 import { useStore } from '../../context/StoreContext';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
@@ -18,7 +19,12 @@ export const CashRegisterClosureModal: React.FC<CashRegisterClosureModalProps> =
   onClose,
 }) => {
   const { sales } = useStore();
-  const [selectedDate, setSelectedDate] = useState<string>('2026-08-10');
+  const [selectedDate, setSelectedDate] = useState<string>(() => localDateKey());
+
+  // Sempre abre o fechamento no dia de hoje
+  useEffect(() => {
+    if (isOpen) setSelectedDate(localDateKey());
+  }, [isOpen]);
   const [initialDrawerCash, setInitialDrawerCash] = useState<number>(200.00); // Fundo de caixa inicial
 
   const formatBRL = (val: number) => `R$ ${val.toFixed(2).replace('.', ',')}`;
@@ -30,7 +36,7 @@ export const CashRegisterClosureModal: React.FC<CashRegisterClosureModalProps> =
 
   // Filter sales for the selected closure date
   const dailySales = sales.filter(
-    s => s.status !== 'cancelled' && s.createdAt.startsWith(selectedDate)
+    s => s.status !== 'cancelled' && isoToLocalDateKey(s.createdAt) === selectedDate
   );
 
   // Financial Breakdown for Closure

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Bill, BillStatus } from '../../types';
 import { useStore } from '../../context/StoreContext';
+import { localDateKey } from '../../lib/dateUtils';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -16,7 +17,7 @@ interface BillsTableProps {
 
 export const BillsTable: React.FC<BillsTableProps> = ({ activeFilter, onOpenBillModal }) => {
   const { bills, updateBillStatus, deleteBill, showToast } = useStore();
-  const todayStr = '2026-08-10';
+  const todayStr = localDateKey();
 
   const [viewingAttachment, setViewingAttachment] = useState<{ title: string; url: string } | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);

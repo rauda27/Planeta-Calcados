@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { PromissoryContract, PromissoryInstallment } from '../../types';
 import { useStore } from '../../context/StoreContext';
+import { localDateKey } from '../../lib/dateUtils';
 import { calculateOverdueDebt } from '../../lib/interestCalculator';
 import { PayInstallmentModal } from './PayInstallmentModal';
 import { Card } from '../ui/Card';
@@ -40,7 +41,7 @@ export const DebtorsManagementModule: React.FC = () => {
   const [selectedInstallmentForPayment, setSelectedInstallmentForPayment] = useState<PromissoryInstallment | null>(null);
   const [isPayModalOpen, setIsPayModalOpen] = useState(false);
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = localDateKey();
 
   // Helper to format date
   const formatDateBR = (dateStr?: string) => {

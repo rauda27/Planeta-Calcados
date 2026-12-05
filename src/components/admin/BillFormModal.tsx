@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Bill, BillCategory, BillStatus } from '../../types';
 import { useStore } from '../../context/StoreContext';
+import { localDateKey } from '../../lib/dateUtils';
 import { Modal } from '../ui/Modal';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
@@ -39,7 +40,7 @@ export const BillFormModal: React.FC<BillFormModalProps> = ({ isOpen, onClose })
       description: description.trim(),
       category,
       amount,
-      issueDate: issueDate || new Date().toISOString().split('T')[0],
+      issueDate: issueDate || localDateKey(),
       dueDate,
       barcode: barcode.trim(),
       status,

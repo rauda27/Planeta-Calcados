@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { PromissoryContract, PromissoryInstallment } from '../../types';
 import { useStore } from '../../context/StoreContext';
+import { localDateKey } from '../../lib/dateUtils';
 import { calculateOverdueDebt } from '../../lib/interestCalculator';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
@@ -28,7 +29,7 @@ export const PayInstallmentModal: React.FC<PayInstallmentModalProps> = ({
   const [paidDate, setPaidDate] = useState<string>('');
   const [receivingLocation, setReceivingLocation] = useState<string>('Balcão Quatro Barras');
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = localDateKey();
 
   // Dynamic legal interest and fine calculation
   const overdueCalc = installment
@@ -37,7 +38,7 @@ export const PayInstallmentModal: React.FC<PayInstallmentModalProps> = ({
 
   useEffect(() => {
     if (installment) {
-      const today = new Date().toISOString().split('T')[0];
+      const today = localDateKey();
       setPaidDate(today);
       const calc = calculateOverdueDebt(installment.amount, installment.dueDate, today);
       setPaidAmount(calc.totalCorrectedAmount);
