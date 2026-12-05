@@ -6,7 +6,7 @@ import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { useStore } from '../../context/StoreContext';
-import { ShoppingBag, Check, ShieldAlert, Heart, Share2, Sparkles, MessageSquare } from 'lucide-react';
+import { ShoppingBag, Check, ShieldAlert, Heart, Share2, Sparkles, MessageSquare, Image as ImageIcon } from 'lucide-react';
 import { getWhatsAppUrl } from '../../lib/constants';
 
 interface ProductDetailModalProps {
@@ -86,12 +86,19 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* Left Column: Image Gallery */}
         <div className="space-y-4">
-          <div className="relative aspect-square w-full rounded-2xl bg-slate-100 overflow-hidden border border-slate-200 shadow-soft">
-            <img
-              src={product.images?.[selectedImageIndex] || product.images?.[0] || 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=500&auto=format&fit=crop&q=60'}
-              alt={product.name}
-              className="w-full h-full object-cover object-center"
-            />
+          <div className="relative aspect-square w-full rounded-2xl bg-slate-100 overflow-hidden border border-slate-200 shadow-soft flex items-center justify-center">
+            {product.images && product.images[0] ? (
+              <img
+                src={product.images[selectedImageIndex] || product.images[0]}
+                alt={product.name}
+                className="w-full h-full object-cover object-center"
+              />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 p-8">
+                <ImageIcon className="w-16 h-16 stroke-[1.5] text-slate-300" />
+                <span className="text-sm font-semibold text-slate-400 mt-2">Sem Imagem Cadastrada</span>
+              </div>
+            )}
             {hasDiscount && (
               <Badge variant="gold" className="absolute top-4 left-4 font-bold">
                 OFERTA DA SEMANA

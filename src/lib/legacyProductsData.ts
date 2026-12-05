@@ -54,19 +54,20 @@ function makeProduct(
   salePrice: number,
   stock: number,
   ncm: string,
-  image: string
+  _image?: string
 ): Product {
   const mainEan = ref && ref.length >= 7 && !ref.includes('/') ? ref : `789${sku.padStart(10, '0')}`;
   const cost = Number(costPrice.toFixed(2));
   const sale = Number(salePrice.toFixed(2));
   const markup = cost > 0 ? Math.round(((sale - cost) / cost) * 100) : 100;
+  const normalizedBrand = normalizeBrand({ name, brand, model: ref });
 
   return {
     id: `prod_${sku}`,
     sku,
     mainEan,
     name,
-    brand: normalizeBrand({ name, brand, model: ref }),
+    brand: normalizedBrand,
     model: ref || name,
     department: dept,
     category: cat,
@@ -77,7 +78,7 @@ function makeProduct(
     freightExpenses: 0,
     markupPercentage: markup,
     salePrice: sale,
-    images: [image],
+    images: [],
     variants: createVariants(sku, dept, cat, gender, stock, mainEan),
     fiscalData: {
       ncm: ncm || (dept === 'Calçados' ? '6402.99.90' : '6106.20.00'),

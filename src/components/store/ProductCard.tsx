@@ -4,7 +4,7 @@ import React from 'react';
 import { Product } from '../../types';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
-import { ShoppingBag, Eye, MessageSquare } from 'lucide-react';
+import { ShoppingBag, Eye, MessageSquare, Image as ImageIcon } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { getWhatsAppUrl } from '../../lib/constants';
 
@@ -34,11 +34,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onSelect }) =
     <Card className="group flex flex-col h-full hover:border-brand-primary/40 transition-all duration-300 shadow-soft hover:shadow-lg">
       {/* Product Image Box */}
       <div className="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden cursor-pointer" onClick={() => onSelect(product)}>
-        <img
-          src={product.images?.[0] || 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=500&auto=format&fit=crop&q=60'}
-          alt={product.name}
-          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-        />
+        {product.images && product.images[0] ? (
+          <img
+            src={product.images[0]}
+            alt={product.name}
+            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+          />
+        ) : (
+          <div className="w-full h-full bg-slate-100 flex flex-col items-center justify-center text-slate-400 p-4">
+            <ImageIcon className="w-10 h-10 stroke-[1.5] text-slate-300" />
+            <span className="text-[11px] font-semibold text-slate-400 mt-1.5">Sem Imagem</span>
+          </div>
+        )}
 
         {/* Top Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-1 z-10">

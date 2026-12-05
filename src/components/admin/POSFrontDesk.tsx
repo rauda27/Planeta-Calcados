@@ -33,6 +33,7 @@ import {
   ArrowRight,
   UserPlus,
   Calendar,
+  Image as ImageIcon,
 } from 'lucide-react';
 
 interface POSFrontDeskProps {
@@ -77,6 +78,8 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
     : products.filter(p =>
         p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         p.sku.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (p.model && p.model.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (p.brand && p.brand.toLowerCase().includes(searchTerm.toLowerCase())) ||
         (p.mainEan && p.mainEan.includes(searchTerm)) ||
         p.variants.some(v => 
           (v.ean && v.ean.includes(searchTerm)) ||
@@ -91,11 +94,12 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
       const term = searchTerm.trim().toLowerCase();
       if (!term) return;
 
-      // 1. Check exact variant barcode match (e.g. 26001-38 or EAN)
+      // 1. Check exact variant barcode match (e.g. 766583-38, EAN ou ref-size)
       for (const p of products) {
         for (const v of p.variants) {
           const variantBarcode = `${p.sku}-${v.size}`.toLowerCase();
-          if (v.ean?.toLowerCase() === term || variantBarcode === term) {
+          const refBarcode = `${p.model}-${v.size}`.toLowerCase();
+          if (v.ean?.toLowerCase() === term || variantBarcode === term || refBarcode === term) {
             setSelectedProduct(p);
             setSelectedColor(v.color);
             setSelectedVariant(v);
@@ -106,10 +110,14 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
         }
       }
 
-      // 2. Check exact SKU match (e.g. 26001)
-      const exactSkuProduct = products.find(p => p.sku.toLowerCase() === term);
-      if (exactSkuProduct) {
-        handleSelectProduct(exactSkuProduct);
+      // 2. Check exact SKU (código do sistema) or exact factory model reference or main EAN
+      const exactProduct = products.find(p =>
+        p.sku.toLowerCase() === term ||
+        (p.model && p.model.toLowerCase() === term) ||
+        (p.mainEan && p.mainEan.toLowerCase() === term)
+      );
+      if (exactProduct) {
+        handleSelectProduct(exactProduct);
         return;
       }
 
@@ -397,11 +405,17 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
                     className="w-full p-3 text-left hover:bg-slate-50 flex items-center justify-between gap-3 transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <img
-                        src={product.images[0]}
-                        alt={product.name}
-                        className="w-10 h-10 object-cover rounded-lg bg-slate-100 border border-slate-200 shrink-0"
-                      />
+                      {product.images && product.images[0] ? (
+                        <img
+                          src={product.images[0]}
+                          alt={product.name}
+                          className="w-10 h-10 object-cover rounded-lg bg-slate-100 border border-slate-200 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 shrink-0 flex items-center justify-center text-slate-400">
+                          <ImageIcon className="w-5 h-5 stroke-[1.5]" />
+                        </div>
+                      )}
                       <div className="min-w-0">
                         <div className="font-bold text-slate-900 text-xs truncate">{product.name}</div>
                         <div className="text-[11px] text-slate-500">
@@ -428,11 +442,18 @@ export const POSFrontDesk: React.FC<POSFrontDeskProps> = ({ onSaleSuccess }) => 
           <Card className="p-5 border-2 border-brand-primary bg-white animate-in slide-in-from-top-3">
             <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-100">
               <div className="flex gap-3 min-w-0">
-                <img
-                  src={selectedProduct.images[0]}
-                  alt={selectedProduct.name}
-                  className="w-16 h-16 object-cover rounded-xl border border-slate-200 shrink-0"
-                />
+                {selectedProduct.images && selectedProduct.images[0] ? (
+                  <img
+                    src={selectedProduct.images[0]}
+                    alt={selectedProduct.name}
+                    className="w-16 h-16 object-cover rounded-xl border border-slate-200 shrink-0"
+                  />
+                ) : (
+                  <div className="w-16 h-16 rounded-xl bg-slate-100 border border-slate-200 shrink-0 flex flex-col items-center justify-center text-slate-400">
+                    <ImageIcon className="w-6 h-6 stroke-[1.5]" />
+                    <span className="text-[9px] font-bold mt-0.5">Sem Foto</span>
+                  </div>
+                )}
                 <div className="min-w-0">
                   <Badge variant="gold" className="text-[10px] mb-1">{selectedProduct.department}</Badge>
                   <h3 className="font-extrabold text-slate-900 text-sm">{selectedProduct.name}</h3>

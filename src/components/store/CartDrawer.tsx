@@ -4,7 +4,7 @@ import React from 'react';
 import { useStore } from '../../context/StoreContext';
 import { Drawer } from '../ui/Drawer';
 import { Button } from '../ui/Button';
-import { Trash2, Plus, Minus, MessageCircle, ShoppingBag, ArrowRight } from 'lucide-react';
+import { Trash2, Plus, Minus, MessageCircle, ShoppingBag, ArrowRight, Image as ImageIcon } from 'lucide-react';
 import { getWhatsAppUrl } from '../../lib/constants';
 
 export const CartDrawer: React.FC = () => {
@@ -113,11 +113,17 @@ export const CartDrawer: React.FC = () => {
                 className="flex gap-3 p-3 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50 transition-colors"
               >
                 {/* Thumbnail */}
-                <img
-                  src={item.product.images[0]}
-                  alt={item.product.name}
-                  className="w-16 h-16 rounded-lg object-cover bg-white border border-slate-200 shrink-0"
-                />
+                {item.product.images && item.product.images[0] ? (
+                  <img
+                    src={item.product.images[0]}
+                    alt={item.product.name}
+                    className="w-16 h-16 rounded-lg object-cover bg-white border border-slate-200 shrink-0"
+                  />
+                ) : (
+                  <div className="w-16 h-16 rounded-lg bg-slate-100 border border-slate-200 shrink-0 flex items-center justify-center text-slate-400">
+                    <ImageIcon className="w-6 h-6 stroke-[1.5]" />
+                  </div>
+                )}
 
                 {/* Details */}
                 <div className="flex-1 min-w-0 flex flex-col justify-between">

@@ -198,7 +198,14 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             if (Array.isArray(parsed) && parsed.length > 0) {
               const normalizedParsed = parsed.map((p: Product) => {
                 const normBrand = normalizeBrand(p);
-                return p.brand !== normBrand ? { ...p, brand: normBrand } : p;
+                const cleanImages = (p.images || []).filter(
+                  (img: string) => img && !img.includes('unsplash.com')
+                );
+                return {
+                  ...p,
+                  brand: normBrand,
+                  images: cleanImages,
+                };
               });
               const existingIds = new Set(normalizedParsed.map((p: Product) => p.id || p.sku));
               const missingLegacy = LEGACY_PRODUCTS_766.filter(l => !existingIds.has(l.id) && !existingIds.has(l.sku));
@@ -282,8 +289,18 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           snapshot.forEach(docSnap => {
             const data = docSnap.data() as Product;
             const normBrand = normalizeBrand(data);
-            if (data.brand !== normBrand) {
-              const updatedProduct = { ...data, brand: normBrand };
+            const cleanImages = (data.images || []).filter(
+              img => img && !img.includes('unsplash.com')
+            );
+            const hasBrandChange = data.brand !== normBrand;
+            const hasImgChange = (data.images || []).length !== cleanImages.length;
+
+            if (hasBrandChange || hasImgChange) {
+              const updatedProduct = {
+                ...data,
+                brand: normBrand,
+                images: cleanImages,
+              };
               cloudProducts.push(updatedProduct);
               productsToUpdateInCloud.push(updatedProduct);
             } else {
@@ -291,7 +308,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             }
           });
 
-          // Auto repair legacy/composite brand tags in Firebase Firestore
+          // Auto repair legacy/composite brand tags and clean placeholder images in Firebase Firestore
           if (productsToUpdateInCloud.length > 0) {
             productsToUpdateInCloud.forEach(prod => {
               setDoc(doc(db, 'products', prod.id), sanitizeForFirestore(prod)).catch(console.error);
@@ -482,9 +499,11 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const addProduct = async (productData: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>) => {
     const now = new Date().toISOString();
     const brand = normalizeBrand(productData);
+    const cleanImages = (productData.images || []).filter(img => img && !img.includes('unsplash.com'));
     const newProduct: Product = {
       ...productData,
       brand,
+      images: cleanImages,
       id: `prod_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       createdAt: now,
       updatedAt: now,

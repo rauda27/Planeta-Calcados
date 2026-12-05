@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Product } from '../../types';
 import { useStore } from '../../context/StoreContext';
-import { Search, Plus, Edit, Trash2, Boxes, LayoutGrid, ListFilter, ChevronDown, ChevronRight, PackageCheck, Barcode as BarcodeIcon, Printer } from 'lucide-react';
+import { Search, Plus, Edit, Trash2, Boxes, LayoutGrid, ListFilter, ChevronDown, ChevronRight, PackageCheck, Barcode as BarcodeIcon, Printer, Image as ImageIcon } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { Card } from '../ui/Card';
@@ -256,11 +256,18 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({ onOpenProductMod
                           <div key={product.id} className="p-4 hover:bg-slate-50/80 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                             {/* Left: Image, Name, Model & Dept */}
                             <div className="flex items-start gap-4 min-w-0 flex-1">
-                              <img
-                                src={product.images?.[0] || 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=500&auto=format&fit=crop&q=60'}
-                                alt={product.name}
-                                className="w-14 h-14 rounded-xl object-cover bg-slate-100 border border-slate-200 shrink-0"
-                              />
+                              {product.images && product.images[0] ? (
+                                <img
+                                  src={product.images[0]}
+                                  alt={product.name}
+                                  className="w-14 h-14 rounded-xl object-cover bg-slate-100 border border-slate-200 shrink-0"
+                                />
+                              ) : (
+                                <div className="w-14 h-14 rounded-xl bg-slate-100 border border-slate-200 shrink-0 flex flex-col items-center justify-center text-slate-400">
+                                  <ImageIcon className="w-5 h-5 stroke-[1.5]" />
+                                  <span className="text-[9px] font-bold mt-0.5">Sem Foto</span>
+                                </div>
+                              )}
                               <div className="space-y-1">
                                 <div className="flex flex-wrap items-center gap-2">
                                   <Badge variant="emerald" size="sm" className="font-bold">
@@ -395,11 +402,17 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({ onOpenProductMod
                       {/* Photo & Name */}
                       <td className="p-3.5">
                         <div className="flex items-center gap-3">
-                          <img
-                            src={product.images?.[0] || 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=500&auto=format&fit=crop&q=60'}
-                            alt={product.name}
-                            className="w-12 h-12 rounded-lg object-cover bg-slate-100 border border-slate-200 shrink-0"
-                          />
+                          {product.images && product.images[0] ? (
+                            <img
+                              src={product.images[0]}
+                              alt={product.name}
+                              className="w-12 h-12 rounded-lg object-cover bg-slate-100 border border-slate-200 shrink-0"
+                            />
+                          ) : (
+                            <div className="w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 shrink-0 flex items-center justify-center text-slate-400">
+                              <ImageIcon className="w-5 h-5 stroke-[1.5]" />
+                            </div>
+                          )}
                           <div>
                             <span className="font-bold text-slate-900 block line-clamp-1">
                               {product.name}
