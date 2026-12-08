@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import {
   Store,
@@ -20,7 +20,7 @@ import { useStore } from '../../context/StoreContext';
 import { localDateKey } from '../../lib/dateUtils';
 import { Button } from '../ui/Button';
 import { StoreLogo } from '../ui/StoreLogo';
-import { getStoredAuthSession, logoutAdminSession, AuthRole } from './AdminAuthGuard';
+import { logoutAdmin, useAdminAuth } from '../../lib/adminAuth';
 
 export type AdminTab = 'inventory' | 'financial' | 'sales' | 'cadastros' | 'devedores';
 
@@ -32,12 +32,7 @@ interface AdminHeaderProps {
 
 export const AdminHeader: React.FC<AdminHeaderProps> = ({ activeTab, onTabChange, onOpenBannersModal }) => {
   const { bills, isCloudConnected, customers, suppliers, promissoryContracts } = useStore();
-  const [role, setRole] = useState<AuthRole>(null);
-
-  useEffect(() => {
-    const session = getStoredAuthSession();
-    setRole(session.role);
-  }, []);
+  const { role } = useAdminAuth();
 
   const todayStr = localDateKey();
   const todayBills = bills.filter(b => b.dueDate === todayStr && b.status === 'Pendente');
@@ -134,7 +129,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ activeTab, onTabChange
               type="button"
               variant="danger"
               size="sm"
-              onClick={logoutAdminSession}
+              onClick={logoutAdmin}
               className="bg-rose-950/90 hover:bg-rose-900 border border-rose-800 text-rose-200 shrink-0 text-xs px-3 py-1.5 h-8"
               title="Encerrar Sessão e Bloquear Painel"
               icon={<LogOut className="w-3.5 h-3.5" />}

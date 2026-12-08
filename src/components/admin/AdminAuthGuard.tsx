@@ -1,61 +1,21 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Lock, Shield, Key, Eye, EyeOff, Store, UserCheck, Crown, ArrowRight, AlertCircle } from 'lucide-react';
 import { StoreLogo } from '../ui/StoreLogo';
 import { Button } from '../ui/Button';
+import { loginAdmin, useAdminAuth } from '../../lib/adminAuth';
 
-// Senhas Oficiais Exclusivas
-const OWNER_MASTER_PASS = 'Haja1315.';
-const STAFF_ACCESS_PASS = 'Planeta01!';
-
-// Helper to calculate SHA-256 cryptographic hash
-async function sha256(message: string): Promise<string> {
-  const msgBuffer = new TextEncoder().encode(message);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-export type AuthRole = 'owner' | 'staff' | null;
-
-interface AuthState {
-  isAuthenticated: boolean;
-  role: AuthRole;
-  userName: string;
-}
-
-const AUTH_STORAGE_KEY = 'planeta_admin_auth_session';
-
-export const getStoredAuthSession = (): AuthState => {
-  if (typeof window === 'undefined') return { isAuthenticated: false, role: null, userName: '' };
-  try {
-    const session = sessionStorage.getItem(AUTH_STORAGE_KEY) || localStorage.getItem(AUTH_STORAGE_KEY);
-    if (session) {
-      return JSON.parse(session);
-    }
-  } catch (e) {
-    console.error(e);
-  }
-  return { isAuthenticated: false, role: null, userName: '' };
-};
-
-export const logoutAdminSession = () => {
-  if (typeof window !== 'undefined') {
-    sessionStorage.removeItem(AUTH_STORAGE_KEY);
-    localStorage.removeItem(AUTH_STORAGE_KEY);
-    window.location.reload();
-  }
-};
+// As senhas ficam no Firebase Authentication (ver src/lib/adminAuth.ts), nunca no código.
+export type { AuthRole } from '../../lib/adminAuth';
 
 interface AdminAuthGuardProps {
   children: React.ReactNode;
 }
 
 export const AdminAuthGuard: React.FC<AdminAuthGuardProps> = ({ children }) => {
-  const [auth, setAuth] = useState<AuthState>({ isAuthenticated: false, role: null, userName: '' });
-  const [isChecking, setIsChecking] = useState(true);
+  const { isChecking, role } = useAdminAuth();
 
   // Form State
   const [selectedRole, setSelectedRole] = useState<'owner' | 'staff'>('owner');
@@ -65,59 +25,16 @@ export const AdminAuthGuard: React.FC<AdminAuthGuardProps> = ({ children }) => {
   const [errorMsg, setErrorMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    const current = getStoredAuthSession();
-    setAuth(current);
-    setIsChecking(false);
-  }, []);
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
     setIsLoading(true);
-
     try {
-      const inputHash = await sha256(password.trim());
-      const ownerTargetHash = await sha256(OWNER_MASTER_PASS);
-      const staffTargetHash = await sha256(STAFF_ACCESS_PASS);
-
-      if (selectedRole === 'owner') {
-        if (inputHash === ownerTargetHash || password.trim() === OWNER_MASTER_PASS) {
-          const authData: AuthState = {
-            isAuthenticated: true,
-            role: 'owner',
-            userName: 'Proprietário / Gerente',
-          };
-          setAuth(authData);
-          if (rememberMe) {
-            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authData));
-          } else {
-            sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authData));
-          }
-          setIsLoading(false);
-          return;
-        }
-      } else {
-        if (inputHash === staffTargetHash || password.trim() === STAFF_ACCESS_PASS) {
-          const authData: AuthState = {
-            isAuthenticated: true,
-            role: 'staff',
-            userName: 'Operador / Vendedor',
-          };
-          setAuth(authData);
-          if (rememberMe) {
-            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authData));
-          } else {
-            sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authData));
-          }
-          setIsLoading(false);
-          return;
-        }
-      }
-
-      setErrorMsg('Senha incorreta. Verifique suas credenciais de acesso.');
+      // Ao entrar, useAdminAuth recebe o novo usuário e libera o painel.
+      await loginAdmin(selectedRole, password.trim(), rememberMe);
+      setPassword('');
     } catch (err) {
-      setErrorMsg('Erro ao autenticar. Tente novamente.');
+      setErrorMsg(err instanceof Error ? err.message : 'Erro ao autenticar. Tente novamente.');
     } finally {
       setIsLoading(false);
     }
@@ -135,7 +52,7 @@ export const AdminAuthGuard: React.FC<AdminAuthGuardProps> = ({ children }) => {
   }
 
   // If already authenticated, render protected admin pages
-  if (auth.isAuthenticated) {
+  if (role) {
     return <>{children}</>;
   }
 
@@ -152,9 +69,9 @@ export const AdminAuthGuard: React.FC<AdminAuthGuardProps> = ({ children }) => {
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-gold to-amber-600 text-slate-950 shadow-gold mb-2">
             <Lock className="w-7 h-7" />
           </div>
-          
+
           <StoreLogo variant="light" size="sm" className="justify-center" />
-          
+
           <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-brand-gold text-[11px] font-bold mt-1">
             <Shield className="w-3.5 h-3.5" />
             <span>Portal de Acesso Restrito ERP</span>

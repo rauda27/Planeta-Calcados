@@ -1,0 +1,53 @@
+rules_version = '2';
+
+// Regras de segurança do Firestore — Planeta Calçados QB.
+// Publicar em: Console do Firebase > Firestore Database > Regras (colar e "Publicar").
+//
+// - Vitrine pública: qualquer visitante só LÊ produtos e banners.
+// - Painel: só as duas contas do painel (dono e funcionário) leem e gravam o resto.
+//
+// Os e-mails abaixo precisam ser os mesmos de src/lib/adminAuth.ts.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in [
+          'dono@planetacalcados4b.com.br',
+          'caixa@planetacalcados4b.com.br'
+        ];
+    }
+
+    // Catálogo e banners: leitura pública, gravação só pelo painel.
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /store_settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Dados internos: vendas, contas, clientes, fornecedores e crediário.
+    match /sales/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /bills/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /customers/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /suppliers/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /promissories/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // Qualquer outra coleção fica fechada.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -14,6 +14,7 @@ import { StoreBannersModal } from '../../components/admin/StoreBannersModal';
 import { POSModule } from '../../components/admin/POSModule';
 import { CustomersSuppliersModule } from '../../components/admin/CustomersSuppliersModule';
 import { DebtorsManagementModule } from '../../components/admin/DebtorsManagementModule';
+import { StoreAssistant } from '../../components/admin/StoreAssistant';
 import { Footer } from '../../components/footer';
 import { useStore } from '../../context/StoreContext';
 
@@ -142,6 +143,9 @@ function AdminContent() {
           isOpen={isBannersModalOpen}
           onClose={() => setIsBannersModalOpen(false)}
         />
+
+        {/* Assistente da Loja (IA) */}
+        <StoreAssistant />
       </div>
     </AdminAuthGuard>
   );

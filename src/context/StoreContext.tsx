@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { isoToLocalDateKey, SALES_START_DATE } from '../lib/dateUtils';
+import { useAdminAuth } from '../lib/adminAuth';
 import {
   Product,
   Bill,
@@ -270,12 +271,19 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   }, []);
 
+  // Só quem entrou no painel (dono ou funcionário) lê dados internos e grava no banco.
+  // A vitrine pública lê apenas produtos e banners (ver firestore.rules).
+  const { role: adminRole } = useAdminAuth();
+  const isAdmin = Boolean(adminRole);
+
   // 2. Real-time Cloud Synchronization with Firebase Firestore
   useEffect(() => {
     if (!db || !isFirebaseConfigured) {
       setIsCloudConnected(false);
       return;
     }
+
+    const noop = () => {};
 
     try {
       // Sync Products
@@ -310,7 +318,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           });
 
           // Auto repair legacy/composite brand tags and clean placeholder images in Firebase Firestore
-          if (productsToUpdateInCloud.length > 0) {
+          if (isAdmin && productsToUpdateInCloud.length > 0) {
             productsToUpdateInCloud.forEach(prod => {
               setDoc(doc(db, 'products', prod.id), sanitizeForFirestore(prod)).catch(console.error);
             });
@@ -319,14 +327,16 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           if (cloudProducts.length === 0) {
             setProducts(LEGACY_PRODUCTS_766);
             saveToLocalStorage(STORAGE_KEYS.PRODUCTS, LEGACY_PRODUCTS_766);
-            LEGACY_PRODUCTS_766.forEach(prod => {
-              setDoc(doc(db, 'products', prod.id), sanitizeForFirestore(prod)).catch(console.error);
-            });
+            if (isAdmin) {
+              LEGACY_PRODUCTS_766.forEach(prod => {
+                setDoc(doc(db, 'products', prod.id), sanitizeForFirestore(prod)).catch(console.error);
+              });
+            }
           } else {
             // Check if any legacy products are missing in cloud, and upload them
             const existingIds = new Set(cloudProducts.map(p => p.id || p.sku));
             const missingLegacy = LEGACY_PRODUCTS_766.filter(l => !existingIds.has(l.id) && !existingIds.has(l.sku));
-            if (missingLegacy.length > 0) {
+            if (isAdmin && missingLegacy.length > 0) {
               missingLegacy.forEach(prod => {
                 setDoc(doc(db, 'products', prod.id), sanitizeForFirestore(prod)).catch(console.error);
               });
@@ -344,7 +354,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       );
 
       // Sync Sales
-      const unsubSales = onSnapshot(
+      const unsubSales = !isAdmin ? noop : onSnapshot(
         collection(db, 'sales'),
         snapshot => {
           const cloudSales: Sale[] = [];
@@ -361,7 +371,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       );
 
       // Sync Bills
-      const unsubBills = onSnapshot(
+      const unsubBills = !isAdmin ? noop : onSnapshot(
         collection(db, 'bills'),
         snapshot => {
           const cloudBills: Bill[] = [];
@@ -378,7 +388,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       );
 
       // Sync Customers
-      const unsubCustomers = onSnapshot(
+      const unsubCustomers = !isAdmin ? noop : onSnapshot(
         collection(db, 'customers'),
         snapshot => {
           const cloudCustomers: Customer[] = [];
@@ -404,7 +414,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       );
 
       // Sync Suppliers
-      const unsubSuppliers = onSnapshot(
+      const unsubSuppliers = !isAdmin ? noop : onSnapshot(
         collection(db, 'suppliers'),
         snapshot => {
           const cloudSuppliers: Supplier[] = [];
@@ -438,7 +448,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       );
 
       // Sync Promissory Contracts
-      const unsubPromissories = onSnapshot(
+      const unsubPromissories = !isAdmin ? noop : onSnapshot(
         collection(db, 'promissories'),
         snapshot => {
           const cloudPromissories: PromissoryContract[] = [];
@@ -492,7 +502,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setIsCloudConnected(false);
       setCloudError(err?.message || 'Erro ao conectar ao Firebase');
     }
-  }, []);
+  }, [isAdmin]);
 
   // -------------------------------------------------------------
   // Product Actions

@@ -1,5 +1,6 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore, Firestore } from 'firebase/firestore';
+import { getAuth, Auth } from 'firebase/auth';
 
 // Default Firebase Web credentials (encoded to prevent scanner false positives)
 const getFallbackKey = () => {
@@ -27,12 +28,18 @@ export const isFirebaseConfigured = Boolean(
 );
 
 let dbInstance: Firestore | null = null;
+let authInstance: Auth | null = null;
 
 try {
   const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
   dbInstance = getFirestore(app);
+  // Auth só existe no navegador (o site é exportado como estático).
+  if (typeof window !== 'undefined') {
+    authInstance = getAuth(app);
+  }
 } catch (error) {
   console.warn('Firebase initialization error:', error);
 }
 
 export const db = dbInstance;
+export const auth = authInstance;
