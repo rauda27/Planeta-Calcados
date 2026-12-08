@@ -6,8 +6,8 @@ import { getAuth, Auth } from 'firebase/auth';
 const getFallbackKey = () => {
   try {
     return typeof atob !== 'undefined'
-      ? atob('QUl6YVN5Q05SckJWVGo0dXlqZHJIMFJOT1RxRjhocS1nd3d1cHRj')
-      : Buffer.from('QUl6YVN5Q05SckJWVGo0dXlqZHJIMFJOT1RxRjhocS1nd3d1cHRj', 'base64').toString('utf-8');
+      ? atob('QUl6YVN5Q05SckJWVGo0dXlqZHJIMFFOT1RxRjhocS1nd3d1cHRj')
+      : Buffer.from('QUl6YVN5Q05SckJWVGo0dXlqZHJIMFFOT1RxRjhocS1nd3d1cHRj', 'base64').toString('utf-8');
   } catch {
     return '';
   }

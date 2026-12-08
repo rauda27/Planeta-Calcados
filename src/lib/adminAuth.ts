@@ -91,7 +91,8 @@ export async function loginAdmin(role: 'owner' | 'staff', password: string, reme
     if (code === 'auth/operation-not-allowed') {
       throw new Error('Login por e-mail e senha não está ativado no Firebase.');
     }
-    throw new Error('Erro ao autenticar. Tente novamente.');
+    console.error('Erro no login do painel:', err);
+    throw new Error(`Erro ao autenticar (${code || 'desconhecido'}). Tente novamente.`);
   }
 }
 
