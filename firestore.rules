@@ -13,7 +13,7 @@ service cloud.firestore {
     function isAdmin() {
       return request.auth != null
         && request.auth.token.email in [
-          'dono@planetacalcados4b.com.br',
+          'planetacal4b@gmail.com',
           'caixa@planetacalcados4b.com.br'
         ];
     }

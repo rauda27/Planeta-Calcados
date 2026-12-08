@@ -24,7 +24,7 @@ import { auth } from './firebase';
 export type AuthRole = 'owner' | 'staff' | null;
 
 export const ADMIN_ACCOUNTS: Record<'owner' | 'staff', string> = {
-  owner: process.env.NEXT_PUBLIC_ADMIN_OWNER_EMAIL || 'dono@planetacalcados4b.com.br',
+  owner: process.env.NEXT_PUBLIC_ADMIN_OWNER_EMAIL || 'planetacal4b@gmail.com',
   staff: process.env.NEXT_PUBLIC_ADMIN_STAFF_EMAIL || 'caixa@planetacalcados4b.com.br',
 };
 
